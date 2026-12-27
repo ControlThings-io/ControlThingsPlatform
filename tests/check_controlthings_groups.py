@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "build_files/configure-user-groups.sh"
 TARGET_GROUPS = {"wireshark", "usbmon", "dialout", "plugdev"}
 build = (ROOT / "build_files/build.sh").read_text()
-assert build.index('install "${PACKAGES[@]}"') < build.index(
+assert build.index('rpm -q "${PACKAGES[@]}"') < build.index(
     "bash /ctx/configure-user-groups.sh") < build.index("/usr/libexec/uv-tools setup")
 assert "controlthings-groups" not in build
 for relative in ("system_files/usr/libexec/controlthings-groups",

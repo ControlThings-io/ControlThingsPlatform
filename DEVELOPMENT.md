@@ -506,6 +506,15 @@ cleanup after all package operations. See the
 [decision](docs/DECISIONS.md#build-time-dnf-counting-state--2026-10-15) and
 [validation status](docs/STATUS.md#image-update-investigations--2026-10-15).
 
+Add RPMs to `PACKAGES`. The build installs only those Aurora lacks and never changes
+a package from the base image, so no Qt, KDE or other version list needs maintenance.
+If the newest version does not fit Aurora, DNF installs an older one from Fedora's
+archive; the build fails if none fits. It also fails if any base package changed or,
+through [check-desktop-libraries.sh](build_files/check-desktop-libraries.sh), if the
+login screen or desktop has unresolved library symbols. If Aurora moves a file that
+check inspects, update its target list. See the
+[decision](docs/DECISIONS.md#only-add-packages-to-aurora--2026-12-26).
+
 ## build.yml
 
 The [build.yml](./.github/workflows/build.yml) Github Actions workflow creates your custom OCI image and publishes it to the Github Container Registry (GHCR). By default, the image name will match the Github repository name.
