@@ -8,6 +8,17 @@ and `DECISIONS.md`, not these shared files.
 
 ## Current work
 
+- Added the 1Password desktop app to the AMD64 image on 2026-12-26. A local
+  Containerfile build on Aurora `45.20261222.1` installed `1password` 8.12.50 (151 MB
+  download, 622 MB installed) with no base packages changed. In that image the boot-time
+  `/opt` link, helper permissions and fixed groups are correct, the first user still gets
+  ID 1000, and the app stays running for an unprivileged user on a virtual display.
+  Group, uv, rechunk and workflow-tag regressions passed. Not validated: sign-in, system
+  unlock, browser integration, an update of an existing installation, or remote CI.
+  CLI and SSH agent approval may need per-machine setup. See
+  [guidance](../DEVELOPMENT.md#1password) and the
+  [decision](DECISIONS.md#1password-desktop-app--2026-12-26).
+
 - Diagnosed and fixed the login-screen hang on 2026-12-26. Published
   `latest.20261213-7b43999` and `latest.20261214-7b43999` start KWin, but `plasma-login-greeter` exits on a
   missing `KFormat::formatByteSize` symbol: `kf6-kio` 6.33 with `kf6-kcoreaddons`
@@ -24,7 +35,9 @@ and `DECISIONS.md`, not these shared files.
   failed on a reproduced broken image. Group, uv, rechunk and workflow-tag
   regressions passed. `tests/check_firefox_defaults.py` fails with the host's
   Firefox on unmodified `7b43999` too (Marionette system access); still open.
-  Not validated: remote CI, rechunking, a graphical boot/login, or ARM64. The course
+  [PR 14](https://github.com/ControlThings-io/ControlThingsPlatform/pull/14) passed
+  remote build and rechunking with 12 packages added and none changed.
+  Not validated: a graphical boot/login, or ARM64. The course
   branch has the same unfixed install step. Next: publish, then confirm login on
   hardware. See [guidance](../DEVELOPMENT.md#buildsh) and the
   [accepted decision](DECISIONS.md#only-add-packages-to-aurora--2026-12-26).
