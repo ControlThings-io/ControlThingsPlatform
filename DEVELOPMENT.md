@@ -515,6 +515,22 @@ login screen or desktop has unresolved library symbols. If Aurora moves a file t
 check inspects, update its target list. See the
 [decision](docs/DECISIONS.md#only-add-packages-to-aurora--2026-12-26).
 
+### 1Password
+
+The AMD64 image includes the 1Password desktop app from
+[1Password's RPM repository](system_files/usr/share/dnf5/repos.d/1password.repo), which stays
+disabled on installed systems; new versions arrive with image updates. 1Password has no
+ARM64 desktop RPM. [configure-1password.sh](build_files/configure-1password.sh) stores
+the app under `/usr/lib/1Password`, because image updates do not replace `/opt`, and
+gives its helper groups fixed IDs. A
+[tmpfiles.d link](system_files/usr/lib/tmpfiles.d/1password.conf) restores
+`/opt/1Password` at boot. An unexpected change in the RPM's layout stops the build.
+
+The RPM normally lists the computer's users in its polkit policy during installation.
+An image has no users yet, so approving 1Password CLI and SSH agent requests with the
+system password may not work. See the
+[decision](docs/DECISIONS.md#1password-desktop-app--2026-12-26).
+
 ## build.yml
 
 The [build.yml](./.github/workflows/build.yml) Github Actions workflow creates your custom OCI image and publishes it to the Github Container Registry (GHCR). By default, the image name will match the Github repository name.

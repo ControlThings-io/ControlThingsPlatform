@@ -32,6 +32,12 @@ PACKAGES=(
     uv
 )
 
+# 1Password publishes its desktop app for AMD64 only.
+if [[ "$(uname -m)" == x86_64 ]]; then
+    PACKAGES+=(1password)
+    bash /ctx/configure-1password.sh prepare
+fi
+
 # Only add packages; never upgrade, downgrade or remove one from the base image.
 # Fedora's repositories can be ahead of Aurora, and RPM accepts partial library
 # upgrades that crash the desktop. Exclude every installed name so that this
@@ -52,6 +58,8 @@ test "${#missing_packages[@]}" -gt 0
 dnf5 -y --setopt='*.countme=false' --exclude="$base_names" install --no-best \
     --setopt=fedora-multimedia.enabled=1 \
     --setopt=fedora-multimedia.includepkgs=mozilla-openh264 \
+    --setopt=1password.enabled=1 \
+    --setopt=1password.includepkgs=1password \
     "${missing_packages[@]}"
 
 # --no-best may skip a package entirely, so confirm that each was installed.
@@ -63,6 +71,9 @@ if [[ -n "$changed_packages" ]]; then
     exit 1
 fi
 bash /ctx/check-desktop-libraries.sh
+if [[ "$(uname -m)" == x86_64 ]]; then
+    bash /ctx/configure-1password.sh finish
+fi
 
 # Assign capture/serial/USB groups during account creation, before first login.
 bash /ctx/configure-user-groups.sh

@@ -453,6 +453,20 @@ desktop and replaces its patched `plasma-setup`). Returning to Aurora's Firefox
 Flatpak remains a separate proposal. See [implementation](../DEVELOPMENT.md#buildsh)
 and [evidence](STATUS.md#current-work).
 
+## 1Password desktop app — 2026-12-26
+
+Include the `1password` RPM from 1Password's stable repository, as the user requested.
+Keep the repository disabled on installed systems, like other build-only sources.
+Relocate the app from `/opt` to `/usr/lib/1Password`: `/opt` is under `/var`, which image
+updates do not replace, so an unmodified install would be missing or stale after an
+update. Define `onepassword` and `onepassword-mcp` as groups 31001 and 31002 in
+`/usr/lib/group`. The RPM would otherwise take the first user's ID, and neither
+`/etc/group` nor `sysusers.d` additions reach existing installations. The app is AMD64
+only because 1Password publishes no ARM64 desktop RPM. `1password-cli` is not included.
+
+Unresolved: per-machine polkit owners for CLI and SSH agent approval, which would need
+a boot-time or user-run step. See [implementation](../DEVELOPMENT.md#1password).
+
 ## Same-commit layer investigation — 2026-10-19
 
 Measured evidence, not an accepted normalization implementation. The two images
