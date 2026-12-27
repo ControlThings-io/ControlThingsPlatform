@@ -23,6 +23,7 @@ PACKAGES=(
     libusb1
     libgomp
     markdownpart
+    mozilla-openh264 # Required by the Firefox RPM; Aurora may omit it.
     netcat
     python3
     wireshark
@@ -31,8 +32,37 @@ PACKAGES=(
     uv
 )
 
+# Only add packages; never upgrade, downgrade or remove one from the base image.
+# Fedora's repositories can be ahead of Aurora, and RPM accepts partial library
+# upgrades that crash the desktop. Exclude every installed name so that this
+# needs no list of sensitive packages and no maintenance as libraries change.
+base_packages=$(rpm -qa | sort)
+base_names=$(rpm -qa --qf '%{NAME}\n' | sort -u | paste -sd,)
+
+# DNF rejects requests for excluded names, so request only what Aurora lacks.
+missing_packages=()
+for package in "${PACKAGES[@]}"; do
+    rpm -q "$package" >/dev/null || missing_packages+=("$package")
+done
+test "${#missing_packages[@]}" -gt 0
+
 # Build containers should not update repository usage-counting state.
-dnf5 -y --setopt='*.countme=false' install "${PACKAGES[@]}"
+# --no-best selects an older archived build when the newest does not fit the base.
+# fedora-multimedia supplies Aurora's OpenH264; take only the matching plugin.
+dnf5 -y --setopt='*.countme=false' --exclude="$base_names" install --no-best \
+    --setopt=fedora-multimedia.enabled=1 \
+    --setopt=fedora-multimedia.includepkgs=mozilla-openh264 \
+    "${missing_packages[@]}"
+
+# --no-best may skip a package entirely, so confirm that each was installed.
+rpm -q "${PACKAGES[@]}"
+# Stop before publication if a base package changed or desktop libraries mismatch.
+changed_packages=$(comm -23 <(printf '%s\n' "$base_packages") <(rpm -qa | sort))
+if [[ -n "$changed_packages" ]]; then
+    printf 'Base image packages were changed:\n%s\n' "$changed_packages" >&2
+    exit 1
+fi
+bash /ctx/check-desktop-libraries.sh
 
 # Assign capture/serial/USB groups during account creation, before first login.
 bash /ctx/configure-user-groups.sh

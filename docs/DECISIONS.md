@@ -431,6 +431,28 @@ countme cookies before rechunking. Two tiny cookies were observed invalidating a
 and installed-system repository settings. Reproducible RPM/DNF state and timestamp
 normalization remain proposals requiring controlled measurements.
 
+## Only add packages to Aurora — 2026-12-26
+
+Accepted fix for the login-screen hang.
+Added packages must not upgrade, downgrade or remove any base image package.
+Fedora can be ahead of Aurora's image, and KDE Frameworks RPMs do not declare
+matching versions, so DNF can accept an incomplete upgrade that crashes the login
+greeter. Exclude every name installed in the base, request only missing packages,
+and use `--no-best` to accept older archived builds. Compare base packages afterwards
+and check desktop library symbols, including mismatches inherited from Aurora.
+Tradeoff: an added package, including Firefox, can lag until Aurora catches up.
+
+Take Firefox's required `mozilla-openh264` plugin from the base image's disabled
+negativo17 `fedora-multimedia` repository, enabled for that command only. It matches
+Aurora's OpenH264; Fedora's Cisco repository would downgrade the codec.
+
+Alternatives not chosen: holding only `qt6-*`/`kf6-*` (user concern: silently lapses
+at the next major version); removing `markdownpart` alone (Wireshark 4.6.11 triggers
+the same upgrade); or upgrading the full Qt/KDE set (diverges from Aurora's tested
+desktop and replaces its patched `plasma-setup`). Returning to Aurora's Firefox
+Flatpak remains a separate proposal. See [implementation](../DEVELOPMENT.md#buildsh)
+and [evidence](STATUS.md#current-work).
+
 ## Same-commit layer investigation — 2026-10-19
 
 Measured evidence, not an accepted normalization implementation. The two images

@@ -8,6 +8,27 @@ and `DECISIONS.md`, not these shared files.
 
 ## Current work
 
+- Diagnosed and fixed the login-screen hang on 2026-12-26. Published
+  `latest.20261213-7b43999` and `latest.20261214-7b43999` start KWin, but `plasma-login-greeter` exits on a
+  missing `KFormat::formatByteSize` symbol: `kf6-kio` 6.33 with `kf6-kcoreaddons`
+  6.32. All six logged boots of those images failed this way (two and four by
+  build/boot times); boots of `20261206` did not. [Build run 49190773280](https://github.com/ControlThings-io/ControlThingsPlatform/actions/runs/49190773280)
+  shows our DNF step upgrading 117 Aurora packages because `markdownpart` 26.12
+  needed Qt 6.12. Wireshark 4.6.11 now triggers the same upgrade.
+  The build now only adds packages, fails if any base package changes, and checks
+  desktop library symbols. It also installs Firefox's required `mozilla-openh264`, whose
+  removal from Aurora broke
+  [run 50565968686](https://github.com/ControlThings-io/ControlThingsPlatform/actions/runs/50565968686).
+  Local AMD64 Containerfile builds passed on Aurora `45.20261208.1` and
+  `45.20261222.1` with no base packages changed. Both guards passed there and
+  failed on a reproduced broken image. Group, uv, rechunk and workflow-tag
+  regressions passed. `tests/check_firefox_defaults.py` fails with the host's
+  Firefox on unmodified `7b43999` too (Marionette system access); still open.
+  Not validated: remote CI, rechunking, a graphical boot/login, or ARM64. The course
+  branch has the same unfixed install step. Next: publish, then confirm login on
+  hardware. See [guidance](../DEVELOPMENT.md#buildsh) and the
+  [accepted decision](DECISIONS.md#only-add-packages-to-aurora--2026-12-26).
+
 - Implemented consistent VM download naming on 2026-10-28: VMDK, generated
   VMX/VBOX and QCOW2 use the source channel/date/hash/architecture basename.
   Latest-channel bundles contain VMDK/VMX/VBOX only; branch bundles contain
